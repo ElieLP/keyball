@@ -335,11 +335,6 @@ static void show_layer_color(layer_state_t state) {
     }
 }
 
-layer_state_t layer_state_set_user(layer_state_t state) {
-    show_layer_color(state | default_layer_state);
-    return state;
-}
-
 layer_state_t default_layer_state_set_user(layer_state_t state) {
     show_layer_color(state | layer_state);
     return state;
@@ -360,6 +355,21 @@ void shutdown_user(void) {
     rgblight_setrgb(100, 0, 0);
 }
 #endif
+
+// The ball scrolls while Nav is held. Only act when that changes, to leave the
+// Scroll key alone on other layers.
+layer_state_t layer_state_set_user(layer_state_t state) {
+    static bool was_nav = false;
+    bool        is_nav  = layer_state_cmp(state, NAV);
+    if (is_nav != was_nav) {
+        was_nav = is_nav;
+        keyball_set_scroll_mode(is_nav);
+    }
+#ifdef RGBLIGHT_ENABLE
+    show_layer_color(state | default_layer_state);
+#endif
+    return state;
+}
 
 void keyboard_post_init_user(void) {
 #ifdef RGBLIGHT_ENABLE

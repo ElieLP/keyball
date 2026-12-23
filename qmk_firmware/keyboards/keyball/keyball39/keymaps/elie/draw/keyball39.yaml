@@ -204,7 +204,7 @@ layers:
   - Enter
   - Bspc
   - Del
-  - {t: ball, type: ball}
+  - {t: ball scrolls, type: ball}
   RowNum:
   - '1'
   - '2'

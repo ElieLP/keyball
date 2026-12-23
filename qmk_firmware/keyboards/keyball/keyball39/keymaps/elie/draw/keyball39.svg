@@ -1151,7 +1151,9 @@ rect.ball { rx: 50%; ry: 50%; }
 </g>
 <g transform="translate(627, 216)" class="key ball keypos-39">
 <rect rx="6" ry="6" x="-46" y="-46" width="91" height="91" class="key ball"/>
-<text x="0" y="0" class="key ball tap">ball</text>
+<text x="0" y="0" class="key ball tap">
+<tspan x="0" dy="-0.6em">ball</tspan><tspan x="0" dy="1.2em">scrolls</tspan>
+</text>
 </g>
 </g>
 </g>
