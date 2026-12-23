@@ -2,16 +2,30 @@
 
 Layers from `custom-miryoku` (Corne), trackball keys and combos from `charybdis-keymap`.
 
-## Build
+## Build with Vial
 
-Needs QMK 0.22.14 in `../qmk_firmware-0.22.14`, with `keyboards/keyball` symlinked to
-this repo's `qmk_firmware/keyboards/keyball`. On Python 3.14, also replace `ast.Num`
-with `ast.Constant` and `node.n` with `node.value` in `lib/python/qmk/math.py`.
+Needs vial-kb/vial-qmk at `b1f7f46af8` in `../vial-qmk` (later commits move to a newer
+QMK than Keyball supports), with its `chibios`, `chibios-contrib`, `pico-sdk`, `printf`
+and `lufa` submodules and `keyboards/keyball` symlinked to this repo's
+`qmk_firmware/keyboards/keyball`. Apply `vial-qmk.patch` once: it lets the keymap set its
+own tapping terms and fixes QMK's Python on 3.14.
 
-    cd ../qmk_firmware-0.22.14
+    cd ../vial-qmk
+    git apply ../keyball/qmk_firmware/keyboards/keyball/keyball39/keymaps/elie/vial-qmk.patch
     nix-shell ../keyball/shell.nix --run "make SKIP_GIT=yes keyball/keyball39:elie"
 
-Flash the same `.uf2` to both halves.
+Flash the same `.uf2` to both halves. Things to know:
+
+- Each half stores its own Vial settings. Only the half with the USB cable is used, so
+  keep plugging in the same one.
+- Flashing a new build resets the keys and combos to the ones in `keymap.c`.
+- Hold Q and P to unlock Vial.
+- There is no QMK Settings tab: timings stay in `keymap.c` and `config.h`.
+
+## Build without Vial
+
+Same steps with QMK 0.22.14 in `../qmk_firmware-0.22.14`. Only the `lib/python` part of
+the patch applies there.
 
 `achordion.c`/`.h` come from getreuer/qmk-modules (Apache-2.0): QMK 0.22.14 predates
 `CHORDAL_HOLD`.

@@ -9,3 +9,10 @@ RGBLIGHT_ENABLE  = yes
 OLED_ENABLE      = yes
 
 SRC += achordion.c
+
+# Vial, when built from the vial-qmk tree
+ifneq ($(wildcard $(QUANTUM_DIR)/vial.c),)
+    VIA_ENABLE   = yes
+    VIAL_ENABLE  = yes
+    QMK_SETTINGS = no  # would replace the per-key home row mod timings
+endif

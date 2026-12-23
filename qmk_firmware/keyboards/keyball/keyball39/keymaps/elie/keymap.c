@@ -5,6 +5,11 @@
 
 #include QMK_KEYBOARD_H
 #include "achordion.h"
+#ifdef VIAL_ENABLE
+#    include "dynamic_keymap.h"
+#    include "via.h"
+#    include "vial.h"
+#endif
 #ifdef OLED_ENABLE
 #    include "lib/oledkit/oledkit.h"
 #endif
@@ -18,8 +23,10 @@ void housekeeping_task_achordion(void);
 enum layers { BASE, EXTRA, GAMING, BUTTON, NAV, ROWNUM, MEDIA, NUM, SYM, FUN };
 
 enum custom_keycodes {
+    // Keep in sync with customKeycodes in vial.json, which lists QK_KB_0 onwards.
+    // Keyball uses the first 16.
     // Double-tap to switch to a layer. Same order as enum layers.
-    TO_BASE = KEYBALL_SAFE_RANGE,
+    TO_BASE = QK_KB_16,
     TO_EXTRA,
     TO_GAME,
     TO_BUTTON,
@@ -139,55 +146,80 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 // clang-format on
 
 //////////////////////////////////////////////////////////////////////////////
-// Combos (Base and Extra only)
+// Combos (Base and Extra only; with Vial, everywhere but Gaming)
 
-enum combos { CB_COPY, CB_PASTE, CB_CUT, CB_FUN, CB_FUN_X, CB_LDR, CB_LDR_X, CB_LDRS, CB_LDRS_X };
+// Combo outputs are listed once and used by both the plain and the Vial build.
+#define COMBO_LIST(X)                                                          \
+    X(cb_copy, U_COPY, GR_X, KC_C)                                             \
+    X(cb_paste, U_PSTE, KC_C, KC_V)                                            \
+    X(cb_cut, U_CUT, GR_X, KC_V)                                               \
+    /* The Corne's third right thumb key: tap Delete, hold Fun */              \
+    X(cb_fun, LT(FUN, KC_DEL), SYM_ENT, NUM_BSP)                               \
+    X(cb_fun_x, LT(FUN, KC_BSPC), SYM_ENT, NUM_E)                              \
+    X(cb_ldr, LDR, HM_K, HM_L)                                                 \
+    X(cb_ldr_x, LDR, HM_I, HM_O)                                               \
+    X(cb_ldrs, LDR_SFT, HM_J, HM_K, HM_L)                                      \
+    X(cb_ldrs_x, LDR_SFT, HM_N, HM_I, HM_O)
 
-const uint16_t PROGMEM cb_copy[]   = {GR_X, KC_C, COMBO_END};
-const uint16_t PROGMEM cb_paste[]  = {KC_C, KC_V, COMBO_END};
-const uint16_t PROGMEM cb_cut[]    = {GR_X, KC_V, COMBO_END};
-const uint16_t PROGMEM cb_fun[]    = {SYM_ENT, NUM_BSP, COMBO_END};
-const uint16_t PROGMEM cb_fun_x[]  = {SYM_ENT, NUM_E, COMBO_END};
-const uint16_t PROGMEM cb_ldr[]    = {HM_K, HM_L, COMBO_END};
-const uint16_t PROGMEM cb_ldr_x[]  = {HM_I, HM_O, COMBO_END};
-const uint16_t PROGMEM cb_ldrs[]   = {HM_J, HM_K, HM_L, COMBO_END};
-const uint16_t PROGMEM cb_ldrs_x[] = {HM_N, HM_I, HM_O, COMBO_END};
+#ifdef VIAL_ENABLE
+// Vial keeps combos in EEPROM. Write ours whenever it resets to defaults.
+#    define COMBO_ENTRY(name, out, ...) {.input = {__VA_ARGS__}, .output = out},
+static const vial_combo_entry_t default_combos[] = {COMBO_LIST(COMBO_ENTRY)};
+_Static_assert(ARRAY_SIZE(default_combos) <= VIAL_COMBO_ENTRIES, "Too many default combos");
 
-combo_t key_combos[] = {
-    [CB_COPY]   = COMBO(cb_copy, U_COPY),
-    [CB_PASTE]  = COMBO(cb_paste, U_PSTE),
-    [CB_CUT]    = COMBO(cb_cut, U_CUT),
-    // The Corne's third right thumb key: tap Delete, hold Fun
-    [CB_FUN]    = COMBO(cb_fun, LT(FUN, KC_DEL)),
-    [CB_FUN_X]  = COMBO(cb_fun_x, LT(FUN, KC_BSPC)),
-    [CB_LDR]    = COMBO(cb_ldr, LDR),
-    [CB_LDR_X]  = COMBO(cb_ldr_x, LDR),
-    [CB_LDRS]   = COMBO(cb_ldrs, LDR_SFT),
-    [CB_LDRS_X] = COMBO(cb_ldrs_x, LDR_SFT),
-};
+static bool vial_was_reset = false;
 
-uint16_t get_combo_term(uint16_t index, combo_t *combo) {
-    return index >= CB_LDR ? 25 : COMBO_TERM; // short: these sit on home row mods
+static void write_default_combos(void) {
+    for (uint8_t i = 0; i < ARRAY_SIZE(default_combos); i++) {
+        dynamic_keymap_set_combo(i, &default_combos[i]);
+    }
+    vial_init(); // reload
 }
 
+// Runs just before VIA checks its EEPROM, which a new build invalidates
+void via_init_kb(void) {
+    vial_was_reset = !via_eeprom_is_valid();
+}
+
+void keyboard_post_init_user(void) {
+    if (vial_was_reset) write_default_combos();
+}
+#else
+#    define COMBO_KEYS(name, out, ...) const uint16_t PROGMEM name[] = {__VA_ARGS__, COMBO_END};
+#    define COMBO_ENTRY(name, out, ...) COMBO(name, out),
+COMBO_LIST(COMBO_KEYS)
+combo_t key_combos[] = {COMBO_LIST(COMBO_ENTRY)};
+#endif
+
 bool combo_should_trigger(uint16_t index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
-    return get_highest_layer(layer_state | default_layer_state) <= EXTRA;
+    uint8_t layer = get_highest_layer(layer_state | default_layer_state);
+#ifdef VIAL_ENABLE
+    return layer != GAMING; // combos added in Vial may use any other layer
+#else
+    return layer <= EXTRA;
+#endif
+}
+
+uint16_t get_combo_term(uint16_t index, combo_t *combo) {
+    // short for the leader: it sits on home row mods
+    return combo->keycode == LDR || combo->keycode == LDR_SFT ? 25 : COMBO_TERM;
 }
 
 //////////////////////////////////////////////////////////////////////////////
 // Home row mods
 
+// Every mod-tap except AltGr (X and .), so keys changed in Vial are covered too
 static bool is_hrm(uint16_t keycode) {
-    switch (keycode) {
-        case HM_A: case HM_S: case HM_D: case HM_F: case HM_R:
-        case HM_J: case HM_K: case HM_L: case HM_SCLN:
-        case HM_N: case HM_I: case HM_O: case HM_P:
-            return true;
-    }
-    return false;
+    return IS_QK_MOD_TAP(keycode) && QK_MOD_TAP_GET_MODS(keycode) != MOD_RALT;
 }
 
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+#ifdef VIAL_TAP_DANCE_ENABLE
+    vial_tap_dance_entry_t td;
+    if (IS_QK_TAP_DANCE(keycode) && dynamic_keymap_get_tap_dance(keycode - QK_TAP_DANCE, &td) == 0) {
+        return td.custom_tapping_term;
+    }
+#endif
     return is_hrm(keycode) ? 280 : TAPPING_TERM;
 }
 
@@ -325,6 +357,9 @@ void eeconfig_init_user(void) {
     keyball_config_t c = {.raw = 0};
     c.ssnap            = KEYBALL_SCROLLSNAP_MODE_FREE;
     eeconfig_update_kb(c.raw);
+#ifdef VIAL_ENABLE
+    write_default_combos();
+#endif
 }
 
 #ifdef OLED_ENABLE

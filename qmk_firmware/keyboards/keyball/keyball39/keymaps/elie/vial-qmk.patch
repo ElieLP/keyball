@@ -1,0 +1,28 @@
+diff --git a/lib/python/qmk/math.py b/lib/python/qmk/math.py
+index 88dc4a300c..1f14b18f4e 100644
+--- a/lib/python/qmk/math.py
++++ b/lib/python/qmk/math.py
+@@ -23,8 +23,8 @@ def compute(expr):
+ 
+ 
+ def _eval(node):
+-    if isinstance(node, ast.Num):  # <number>
+-        return node.n
++    if isinstance(node, ast.Constant):  # <number>
++        return node.value
+     elif isinstance(node, ast.BinOp):  # <left> <operator> <right>
+         return operators[type(node.op)](_eval(node.left), _eval(node.right))
+     elif isinstance(node, ast.UnaryOp):  # <operator> <operand> e.g., -1
+diff --git a/quantum/vial.c b/quantum/vial.c
+index 056c023594..69a2ceb961 100644
+--- a/quantum/vial.c
++++ b/quantum/vial.c
+@@ -489,7 +489,7 @@ static void reload_tap_dance(void) {
+ #endif
+ 
+ #ifdef TAPPING_TERM_PER_KEY
+-uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
++__attribute__((weak)) uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+ #ifdef VIAL_TAP_DANCE_ENABLE
+     if (keycode >= QK_TAP_DANCE && keycode <= QK_TAP_DANCE_MAX) {
+         vial_tap_dance_entry_t td;

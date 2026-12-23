@@ -6,7 +6,9 @@
 
 // Tap-hold timings from the Corne (custom-miryoku)
 #define TAPPING_TERM 200
-#define TAPPING_TERM_PER_KEY     // 280 ms on home row mods
+#ifndef TAPPING_TERM_PER_KEY     // Vial already sets it
+#    define TAPPING_TERM_PER_KEY // 280 ms on home row mods
+#endif
 #define QUICK_TAP_TERM 175
 #define PERMISSIVE_HOLD_PER_KEY  // home row mods only
 #define ACHORDION_STREAK         // no mods in the middle of fast typing
@@ -29,4 +31,12 @@
 #    define RGBLIGHT_EFFECT_RAINBOW_MOOD
 #    define RGBLIGHT_EFFECT_RAINBOW_SWIRL
 #    define RGBLIGHT_EFFECT_STATIC_GRADIENT
+#endif
+
+#ifdef VIAL_ENABLE
+#    define VIAL_KEYBOARD_UID {0x7E, 0xAD, 0x81, 0x58, 0x81, 0x21, 0xBB, 0x3E}
+// Hold Q and P to unlock
+#    define VIAL_UNLOCK_COMBO_ROWS {0, 4}
+#    define VIAL_UNLOCK_COMBO_COLS {0, 0}
+#    define DYNAMIC_KEYMAP_LAYER_COUNT 10
 #endif
