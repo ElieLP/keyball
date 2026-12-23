@@ -1,0 +1,7 @@
+draw_config:
+  append_colon_to_layer_header: false
+  dark_mode: auto
+  n_columns: 2
+  footer_text: "ElieLP/keyball"
+  svg_extra_style: |
+    rect.ball { rx: 50%; ry: 50%; }

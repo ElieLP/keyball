@@ -2,6 +2,8 @@
 
 Layers from `custom-miryoku` (Corne), trackball keys and combos from `charybdis-keymap`.
 
+![Layout](draw/keyball39.svg)
+
 ## LEDs
 
 Base: adjustable, rainbow at first. Extra: purple. Gaming: pink. Button: yellow. Nav: cyan.
