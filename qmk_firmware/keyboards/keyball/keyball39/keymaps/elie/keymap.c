@@ -367,9 +367,9 @@ void keyboard_post_init_user(void) {
     if (vial_was_reset) {
         write_default_combos();
 #    ifdef RGBLIGHT_ENABLE
-        // Start from a known state: on, plain blue
+        // Start from a known state: on, slowly rotating rainbow
         rgblight_enable();
-        rgblight_mode(RGBLIGHT_MODE_STATIC_LIGHT);
+        rgblight_mode(RGBLIGHT_MODE_RAINBOW_SWIRL);
         rgblight_sethsv(163, 255, 100);
 #    endif
     }

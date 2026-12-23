@@ -4,7 +4,7 @@ Layers from `custom-miryoku` (Corne), trackball keys and combos from `charybdis-
 
 ## LEDs
 
-Base: adjustable, blue at first. Extra: purple. Gaming: pink. Button: yellow. Nav: cyan.
+Base: adjustable, rainbow at first. Extra: purple. Gaming: pink. Button: yellow. Nav: cyan.
 Rownum: lime. Media: magenta. Num: green. Sym: orange. Fun: teal.
 
 With the bootloader key, the half on USB blinks red, then stays red. A double-tap on
