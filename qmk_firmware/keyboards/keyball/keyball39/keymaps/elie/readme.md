@@ -28,7 +28,14 @@ own tapping terms and fixes QMK's Python on 3.14.
     git apply ../keyball/qmk_firmware/keyboards/keyball/keyball39/keymaps/elie/vial-qmk.patch
     nix-shell ../keyball/shell.nix --run "make SKIP_GIT=yes keyball/keyball39:elie"
 
-Flash the same `.uf2` to both halves. Things to know:
+## Flash
+
+On Linux, run `./flash.sh` from this folder and follow the steps: it copies the newest build
+to each half as soon as it enters its bootloader (hold Space and press Q). `./flash.sh -1`
+only flashes the half with the USB cable. By hand, copy the same `.uf2` to the `RPI-RP2`
+drive of each half.
+
+Things to know:
 
 - Each half stores its own Vial settings. Only the half with the USB cable is used, so
   keep plugging in the same one.
