@@ -9,6 +9,10 @@ Layers from `custom-miryoku` (Corne), trackball keys and combos from `charybdis-
 Base: adjustable, rainbow at first. Extra: purple. Gaming: pink. Button: yellow. Nav: cyan.
 Rownum: lime. Media: magenta. Num: green. Sym: orange. Fun: teal.
 
+On Button, the right half shows the pointer speed instead: blue is slow, green is the
+default (1000 CPI), red-orange is fast (2200 CPI and up). After pressing a scroll speed key
+it shows the scroll speed on the same scale, until a CPI key or the end of the layer.
+
 With the bootloader key, the half on USB blinks red, then stays red. A double-tap on
 reset enters the bootloader without this, because the keymap never runs.
 

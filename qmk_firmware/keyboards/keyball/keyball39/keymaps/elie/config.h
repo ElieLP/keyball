@@ -28,7 +28,7 @@
 
 #ifdef RGBLIGHT_ENABLE
 #    define RGBLIGHT_LAYERS            // layer colors
-#    define RGBLIGHT_MAX_LAYERS 10
+#    define RGBLIGHT_MAX_LAYERS 32         // 10 layers + 22 speed colors
 #    define RGBLIGHT_LAYERS_RETAIN_VAL // at the current brightness
 #    define RGBLIGHT_EFFECT_BREATHING
 #    define RGBLIGHT_EFFECT_RAINBOW_MOOD

@@ -246,8 +246,15 @@ uint16_t achordion_streak_chord_timeout(uint16_t tap_hold_keycode, uint16_t next
     return 150; // require-prior-idle-ms on the Corne
 }
 
+#ifdef RGBLIGHT_ENABLE
+static void update_speed_color(void);
+#endif
+
 void housekeeping_task_user(void) {
     housekeeping_task_achordion();
+#ifdef RGBLIGHT_ENABLE
+    update_speed_color();
+#endif
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -315,7 +322,7 @@ static const rgblight_segment_t PROGMEM pink[]     = LAYER_HUE(232);
 // Red is left for the bootloader
 
 // Same order as enum layers
-static const rgblight_segment_t *const PROGMEM layer_colors[] = RGBLIGHT_LAYERS_LIST(
+static const rgblight_segment_t *const layer_colors[] = {
     no_color, // Base
     purple,   // Extra
     pink,     // Gaming
@@ -326,7 +333,56 @@ static const rgblight_segment_t *const PROGMEM layer_colors[] = RGBLIGHT_LAYERS_
     green,    // Num
     orange,   // Sym
     teal      // Fun
-);
+};
+
+// Speed colors, shown on the right half while Button is held. They use the
+// rgblight layers after the ones above, which QMK syncs between the halves.
+#    define SPEED_LEVELS (RGBLIGHT_MAX_LAYERS - ARRAY_SIZE(layer_colors))
+#    define SPEED_DEFAULT 10 // 1000 CPI
+_Static_assert(SPEED_LEVELS == 22, "speed_level() expects 22 levels");
+
+static rgblight_segment_t        speed_colors[SPEED_LEVELS][2];
+static const rgblight_segment_t *all_colors[RGBLIGHT_MAX_LAYERS];
+static bool                      show_scroll_speed = false;
+
+// Each half draws its own LEDs, so only the right one gets the speed colors
+static void init_colors(void) {
+    for (uint8_t i = 0; i < ARRAY_SIZE(layer_colors); i++) {
+        all_colors[i] = layer_colors[i];
+    }
+    for (uint8_t i = 0; i < SPEED_LEVELS; i++) {
+        uint8_t level = i + 1;
+        // blue (170) to green (85) at the default, then to red-orange (10)
+        uint8_t hue = level <= SPEED_DEFAULT ? 170 - (level - 1) * 85 / (SPEED_DEFAULT - 1) : 85 - (level - SPEED_DEFAULT) * 75 / (SPEED_LEVELS - SPEED_DEFAULT);
+
+        speed_colors[i][0] = (rgblight_segment_t){0, RGBLED_NUM, hue, 255, 100};
+        speed_colors[i][1] = (rgblight_segment_t){RGBLIGHT_END_SEGMENT_INDEX, 0, 0, 0, 0};
+        all_colors[ARRAY_SIZE(layer_colors) + i] = is_keyboard_left() ? no_color : speed_colors[i];
+    }
+    rgblight_layers = all_colors;
+}
+
+// 1 (slowest) to SPEED_LEVELS (fastest)
+static uint8_t speed_level(void) {
+    if (show_scroll_speed) {
+        uint8_t div = keyball_get_scroll_div(); // 1 (fastest) to 7, default 4
+        return div <= 4 ? 22 - (div - 1) * 4 : 10 - (div - 4) * 3;
+    }
+    return MIN(keyball_get_cpi(), SPEED_LEVELS); // one level per 100 CPI
+}
+
+static void update_speed_color(void) {
+    static uint8_t shown = 0;
+    if (!is_keyboard_master()) return;
+
+    bool on = layer_state_cmp(layer_state, BUTTON);
+    if (!on) show_scroll_speed = false;
+    uint8_t level = on ? speed_level() : 0;
+    if (level == shown) return;
+    if (shown) rgblight_set_layer_state(ARRAY_SIZE(layer_colors) + shown - 1, false);
+    if (level) rgblight_set_layer_state(ARRAY_SIZE(layer_colors) + level - 1, true);
+    shown = level;
+}
 
 static void show_layer_color(layer_state_t state) {
     uint8_t layer = get_highest_layer(state);
@@ -373,7 +429,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 
 void keyboard_post_init_user(void) {
 #ifdef RGBLIGHT_ENABLE
-    rgblight_layers = layer_colors;
+    init_colors();
 #endif
 #ifdef VIAL_ENABLE
     if (vial_was_reset) {
@@ -425,6 +481,18 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 keyball_set_cpi(saved_cpi);
             }
             return false;
+
+#ifdef RGBLIGHT_ENABLE
+        case SCRL_DVI:
+        case SCRL_DVD:
+            show_scroll_speed = true;
+            break;
+
+        case CPI_I100:
+        case CPI_D100:
+            show_scroll_speed = false;
+            break;
+#endif
 
         case U_CAPS:
             if (record->event.pressed) {
