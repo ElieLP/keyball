@@ -181,9 +181,6 @@ void via_init_kb(void) {
     vial_was_reset = !via_eeprom_is_valid();
 }
 
-void keyboard_post_init_user(void) {
-    if (vial_was_reset) write_default_combos();
-}
 #else
 #    define COMBO_KEYS(name, out, ...) const uint16_t PROGMEM name[] = {__VA_ARGS__, COMBO_END};
 #    define COMBO_ENTRY(name, out, ...) COMBO(name, out),
@@ -294,6 +291,89 @@ static void leader_key(uint16_t keycode, keyrecord_t *record) {
         if (upper) c -= c == 0x0153 ? 1 : 0x20;
         register_unicode(c);
     }
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// LEDs: one color per layer, at the current brightness. Base has no entry: it
+// shows the normal color or effect, set with the RGB keys or Vial.
+
+#ifdef RGBLIGHT_ENABLE
+#    define LAYER_HUE(hue) RGBLIGHT_LAYER_SEGMENTS({0, RGBLED_NUM, hue, 255, 100})
+
+static const rgblight_segment_t PROGMEM no_color[] = {RGBLIGHT_END_SEGMENTS};
+static const rgblight_segment_t PROGMEM orange[]   = LAYER_HUE(23);
+static const rgblight_segment_t PROGMEM yellow[]   = LAYER_HUE(46);
+static const rgblight_segment_t PROGMEM lime[]     = LAYER_HUE(70);
+static const rgblight_segment_t PROGMEM green[]    = LAYER_HUE(93);
+static const rgblight_segment_t PROGMEM teal[]     = LAYER_HUE(113);
+static const rgblight_segment_t PROGMEM cyan[]     = LAYER_HUE(140);
+static const rgblight_segment_t PROGMEM purple[]   = LAYER_HUE(186);
+static const rgblight_segment_t PROGMEM magenta[]  = LAYER_HUE(209);
+static const rgblight_segment_t PROGMEM pink[]     = LAYER_HUE(232);
+// Red is left for the bootloader
+
+// Same order as enum layers
+static const rgblight_segment_t *const PROGMEM layer_colors[] = RGBLIGHT_LAYERS_LIST(
+    no_color, // Base
+    purple,   // Extra
+    pink,     // Gaming
+    yellow,   // Button
+    cyan,     // Nav
+    lime,     // Rownum
+    magenta,  // Media
+    green,    // Num
+    orange,   // Sym
+    teal      // Fun
+);
+
+static void show_layer_color(layer_state_t state) {
+    uint8_t layer = get_highest_layer(state);
+    for (uint8_t i = BASE; i <= FUN; i++) {
+        rgblight_set_layer_state(i, i == layer);
+    }
+}
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+    show_layer_color(state | default_layer_state);
+    return state;
+}
+
+layer_state_t default_layer_state_set_user(layer_state_t state) {
+    show_layer_color(state | layer_state);
+    return state;
+}
+
+// Going to the bootloader: blink red, then stay red. Nothing runs in there, but
+// the LEDs keep their last color.
+void shutdown_user(void) {
+    rgblight_layers = NULL;
+    rgblight_enable_noeeprom();
+    rgblight_mode_noeeprom(RGBLIGHT_MODE_STATIC_LIGHT);
+    for (uint8_t i = 0; i < 4; i++) {
+        rgblight_setrgb(100, 0, 0);
+        wait_ms(100);
+        rgblight_setrgb(0, 0, 0);
+        wait_ms(100);
+    }
+    rgblight_setrgb(100, 0, 0);
+}
+#endif
+
+void keyboard_post_init_user(void) {
+#ifdef RGBLIGHT_ENABLE
+    rgblight_layers = layer_colors;
+#endif
+#ifdef VIAL_ENABLE
+    if (vial_was_reset) {
+        write_default_combos();
+#    ifdef RGBLIGHT_ENABLE
+        // Start from a known state: on, plain blue
+        rgblight_enable();
+        rgblight_mode(RGBLIGHT_MODE_STATIC_LIGHT);
+        rgblight_sethsv(163, 255, 100);
+#    endif
+    }
+#endif
 }
 
 //////////////////////////////////////////////////////////////////////////////

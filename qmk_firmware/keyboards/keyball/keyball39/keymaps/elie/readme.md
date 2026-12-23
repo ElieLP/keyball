@@ -2,6 +2,14 @@
 
 Layers from `custom-miryoku` (Corne), trackball keys and combos from `charybdis-keymap`.
 
+## LEDs
+
+Base: adjustable, blue at first. Extra: purple. Gaming: pink. Button: yellow. Nav: cyan.
+Rownum: lime. Media: magenta. Num: green. Sym: orange. Fun: teal.
+
+With the bootloader key, the half on USB blinks red, then stays red. A double-tap on
+reset enters the bootloader without this, because the keymap never runs.
+
 ## Build with Vial
 
 Needs vial-kb/vial-qmk at `b1f7f46af8` in `../vial-qmk` (later commits move to a newer
@@ -18,7 +26,7 @@ Flash the same `.uf2` to both halves. Things to know:
 
 - Each half stores its own Vial settings. Only the half with the USB cable is used, so
   keep plugging in the same one.
-- Flashing a new build resets the keys and combos to the ones in `keymap.c`.
+- Flashing a new build resets the keys, combos and Base color to the ones in `keymap.c`.
 - Hold Q and P to unlock Vial.
 - There is no QMK Settings tab: timings stay in `keymap.c` and `config.h`.
 
