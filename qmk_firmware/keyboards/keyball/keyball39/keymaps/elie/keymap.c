@@ -77,6 +77,7 @@ enum custom_keycodes {
 #define ___ KC_TRNS
 #define XXX KC_NO
 
+// The right thumb moves the ball, so Left Click is on the inner left thumb key.
 // Bottom row: 3 left corner keys, 3 left thumbs | 2 right thumbs, 1 right corner key
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -84,13 +85,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   ,                     KC_Y   , KC_U   , KC_I   , KC_O   , KC_P   ,
     HM_A   , HM_S   , HM_D   , HM_F   , KC_G   ,                     KC_H   , HM_J   , HM_K   , HM_L   , HM_SCLN,
     BT_Z   , GR_X   , KC_C   , KC_V   , KC_B   ,                     KC_N   , KC_M   , KC_COMM, GR_DOT , BT_SLSH,
-    SNIPE  , SCRL_MO, KC_BTN1, MED_ESC, NAV_SPC, ROW_TAB,   SYM_ENT, NUM_BSP,                            KC_QUOT
+    SNIPE  , SCRL_MO, MED_ESC, KC_BTN1, NAV_SPC, ROW_TAB,   SYM_ENT, NUM_BSP,                            KC_QUOT
   ),
   [EXTRA] = LAYOUT_right_ball(
     KC_Q   , KC_W   , KC_B   , KC_F   , KC_G   ,                     KC_Y   , KC_U   , KC_K   , KC_L   , KC_SCLN,
     HM_A   , HM_S   , HM_D   , HM_R   , KC_T   ,                     KC_H   , HM_N   , HM_I   , HM_O   , HM_P   ,
     BT_Z   , GR_X   , KC_C   , KC_V   , KC_MINS,                     KC_J   , KC_M   , KC_COMM, GR_DOT , BT_SLSH,
-    SNIPE  , SCRL_MO, KC_BTN1, MED_ESC, NAV_SPC, ROW_TAB,   SYM_ENT, NUM_E  ,                            KC_QUOT
+    SNIPE  , SCRL_MO, MED_ESC, KC_BTN1, NAV_SPC, ROW_TAB,   SYM_ENT, NUM_E  ,                            KC_QUOT
   ),
   [GAMING] = LAYOUT_right_ball(
     KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   ,                     KC_Y   , KC_U   , KC_I   , KC_O   , KC_P   ,
@@ -103,25 +104,25 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_UNDO, U_CUT  , U_COPY , U_PSTE , KC_AGIN,                     KC_AGIN, U_PSTE , U_COPY , U_CUT  , KC_UNDO,
     KC_LALT, KC_LGUI, KC_LCTL, KC_LSFT, XXX    ,                     SCRL_DVI,CPI_D100,CPI_I100,SCRL_DVD,XXX    ,
     ___    , U_CUT  , U_COPY , U_PSTE , KC_AGIN,                     KC_BTN4, KC_BTN1, KC_BTN3, KC_BTN2, ___    ,
-    SNIPE  , SCRL_MO, KC_BTN1, KC_BTN3, KC_BTN1, KC_BTN2,   KC_BTN2, KC_BTN1,                            KC_BTN3
+    SNIPE  , SCRL_MO, KC_BTN3, KC_BTN1, KC_BTN1, KC_BTN2,   KC_BTN2, KC_BTN1,                            KC_BTN3
   ),
   [NAV] = LAYOUT_right_ball(
     QK_BOOT, TO_GAME, TO_EXTRA,TO_BASE, XXX    ,                     KC_AGIN, U_PSTE , U_COPY , U_CUT  , KC_UNDO,
     KC_LALT, KC_LGUI, KC_LCTL, KC_LSFT, XXX    ,                     KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, U_CAPS ,
     XXX    , KC_RALT, TO_NUM , TO_NAV , XXX    ,                     KC_HOME, KC_PGDN, KC_PGUP, KC_END , KC_INS ,
-    SNIPE  , SCRL_MO, KC_BTN1, XXX    , ___    , XXX    ,   KC_ENT , KC_BSPC,                            KC_DEL
+    SNIPE  , SCRL_MO, KC_BTN1, KC_BTN1, ___    , XXX    ,   KC_ENT , KC_BSPC,                            KC_DEL
   ),
   [ROWNUM] = LAYOUT_right_ball(
     KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,                     KC_6   , KC_7   , KC_8   , KC_9   , KC_0   ,
     KC_LALT, KC_LGUI, KC_LCTL, KC_LSFT, XXX    ,                     XXX    , KC_4   , KC_5   , KC_6   , KC_P6  ,
     XXX    , KC_RALT, TO_SYM , TO_ROWN, XXX    ,                     XXX    , KC_1   , KC_2   , KC_3   , XXX    ,
-    TO_BASE, SCRL_MO, ___    , XXX    , XXX    , ___    ,   KC_MINS, KC_0   ,                            KC_DOT
+    TO_BASE, SCRL_MO, KC_BTN1, XXX    , XXX    , ___    ,   KC_MINS, KC_0   ,                            KC_DOT
   ),
   [MEDIA] = LAYOUT_right_ball(
     QK_BOOT, TO_GAME, TO_EXTRA,TO_BASE, XXX    ,                     RGB_TOG, RGB_MOD, RGB_HUI, RGB_SAI, RGB_VAI,
     KC_LALT, KC_LGUI, KC_LCTL, KC_LSFT, XXX    ,                     XXX    , KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT,
     XXX    , KC_RALT, TO_FUN , TO_MEDIA,XXX    ,                     SSNP_FRE,SSNP_VRT,SSNP_HOR,KBC_SAVE,KBC_RST,
-    SNIPE  , SCRL_MO, KC_BTN1, ___    , XXX    , XXX    ,   KC_MSTP, KC_MPLY,                            KC_MUTE
+    SNIPE  , SCRL_MO, ___    , KC_BTN1, XXX    , XXX    ,   KC_MSTP, KC_MPLY,                            KC_MUTE
   ),
   [NUM] = LAYOUT_right_ball(
     KC_LBRC, KC_7   , KC_8   , KC_9   , KC_RBRC,                     XXX    , TO_BASE, TO_EXTRA,TO_GAME, QK_BOOT,
@@ -150,6 +151,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 // Combo outputs are listed once and used by both the plain and the Vial build.
 #define COMBO_LIST(X)                                                          \
+    X(cb_esc, KC_ESC, KC_Q, KC_W)                                              \
     X(cb_copy, U_COPY, GR_X, KC_C)                                             \
     X(cb_paste, U_PSTE, KC_C, KC_V)                                            \
     X(cb_cut, U_CUT, GR_X, KC_V)                                               \
