@@ -1,0 +1,336 @@
+// Keyball39 (ball on the right) keymap.
+// Layers: custom-miryoku (Corne, ZMK).
+// Trackball, clipboard combos, opposite-hand mods: charybdis-keymap (QMK).
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include QMK_KEYBOARD_H
+#include "achordion.h"
+#ifdef OLED_ENABLE
+#    include "lib/oledkit/oledkit.h"
+#endif
+
+bool process_record_achordion(uint16_t keycode, keyrecord_t *record);
+void housekeeping_task_achordion(void);
+
+#define SNIPE_CPI 2 // x100 CPI while sniping
+
+// Same numbering as the Corne
+enum layers { BASE, EXTRA, GAMING, BUTTON, NAV, ROWNUM, MEDIA, NUM, SYM, FUN };
+
+enum custom_keycodes {
+    // Double-tap to switch to a layer. Same order as enum layers.
+    TO_BASE = KEYBALL_SAFE_RANGE,
+    TO_EXTRA,
+    TO_GAME,
+    TO_BUTTON,
+    TO_NAV,
+    TO_ROWN,
+    TO_MEDIA,
+    TO_NUM,
+    TO_SYM,
+    TO_FUN,
+    SNIPE,   // slow pointer while held
+    U_CAPS,  // Caps Word, Caps Lock with Shift
+    LDR,     // next key types a French character
+    LDR_SFT, // same, uppercase
+};
+
+// Home row mods, in Corne/Charybdis order: Alt, Gui, Ctrl, Shift
+#define HM_A LALT_T(KC_A)
+#define HM_S LGUI_T(KC_S)
+#define HM_D LCTL_T(KC_D)
+#define HM_F LSFT_T(KC_F)
+#define HM_J RSFT_T(KC_J)
+#define HM_K RCTL_T(KC_K)
+#define HM_L RGUI_T(KC_L)
+#define HM_SCLN LALT_T(KC_SCLN)
+// Extra layer
+#define HM_R LSFT_T(KC_R)
+#define HM_N RSFT_T(KC_N)
+#define HM_I RCTL_T(KC_I)
+#define HM_O RGUI_T(KC_O)
+#define HM_P LALT_T(KC_P)
+
+#define BT_Z LT(BUTTON, KC_Z)
+#define BT_SLSH LT(BUTTON, KC_SLSH)
+#define GR_X RALT_T(KC_X)
+#define GR_DOT RALT_T(KC_DOT)
+
+#define MED_ESC LT(MEDIA, KC_ESC)
+#define NAV_SPC LT(NAV, KC_SPC)
+#define ROW_TAB LT(ROWNUM, KC_TAB)
+#define SYM_ENT LT(SYM, KC_ENT)
+#define NUM_BSP LT(NUM, KC_BSPC)
+#define NUM_E LT(NUM, KC_E)
+
+#define U_CUT S(KC_DEL)
+#define U_COPY C(KC_INS)
+#define U_PSTE S(KC_INS)
+
+#define ___ KC_TRNS
+#define XXX KC_NO
+
+// Bottom row: 3 left corner keys, 3 left thumbs | 2 right thumbs, 1 right corner key
+// clang-format off
+const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+  [BASE] = LAYOUT_right_ball(
+    KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   ,                     KC_Y   , KC_U   , KC_I   , KC_O   , KC_P   ,
+    HM_A   , HM_S   , HM_D   , HM_F   , KC_G   ,                     KC_H   , HM_J   , HM_K   , HM_L   , HM_SCLN,
+    BT_Z   , GR_X   , KC_C   , KC_V   , KC_B   ,                     KC_N   , KC_M   , KC_COMM, GR_DOT , BT_SLSH,
+    SNIPE  , SCRL_MO, KC_BTN1, MED_ESC, NAV_SPC, ROW_TAB,   SYM_ENT, NUM_BSP,                            KC_QUOT
+  ),
+  [EXTRA] = LAYOUT_right_ball(
+    KC_Q   , KC_W   , KC_B   , KC_F   , KC_G   ,                     KC_Y   , KC_U   , KC_K   , KC_L   , KC_SCLN,
+    HM_A   , HM_S   , HM_D   , HM_R   , KC_T   ,                     KC_H   , HM_N   , HM_I   , HM_O   , HM_P   ,
+    BT_Z   , GR_X   , KC_C   , KC_V   , KC_MINS,                     KC_J   , KC_M   , KC_COMM, GR_DOT , BT_SLSH,
+    SNIPE  , SCRL_MO, KC_BTN1, MED_ESC, NAV_SPC, ROW_TAB,   SYM_ENT, NUM_E  ,                            KC_QUOT
+  ),
+  [GAMING] = LAYOUT_right_ball(
+    KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   ,                     KC_Y   , KC_U   , KC_I   , KC_O   , KC_P   ,
+    KC_A   , KC_S   , KC_D   , KC_F   , KC_G   ,                     KC_H   , KC_J   , KC_K   , KC_L   , KC_SCLN,
+    KC_Z   , KC_X   , KC_C   , KC_V   , KC_B   ,                     KC_N   , KC_M   , KC_COMM, KC_DOT , KC_SLSH,
+    KC_LSFT, KC_LCTL,MO(ROWNUM),KC_ESC, KC_SPC , KC_TAB ,   KC_ENT , KC_BSPC,                            KC_DEL
+  ),
+  // Held with Z or /. Mouse buttons are under the right hand next to the ball.
+  [BUTTON] = LAYOUT_right_ball(
+    KC_UNDO, U_CUT  , U_COPY , U_PSTE , KC_AGIN,                     KC_AGIN, U_PSTE , U_COPY , U_CUT  , KC_UNDO,
+    KC_LALT, KC_LGUI, KC_LCTL, KC_LSFT, XXX    ,                     SCRL_DVI,CPI_D100,CPI_I100,SCRL_DVD,XXX    ,
+    ___    , U_CUT  , U_COPY , U_PSTE , KC_AGIN,                     KC_BTN4, KC_BTN1, KC_BTN3, KC_BTN2, ___    ,
+    SNIPE  , SCRL_MO, KC_BTN1, KC_BTN3, KC_BTN1, KC_BTN2,   KC_BTN2, KC_BTN1,                            KC_BTN3
+  ),
+  [NAV] = LAYOUT_right_ball(
+    QK_BOOT, TO_GAME, TO_EXTRA,TO_BASE, XXX    ,                     KC_AGIN, U_PSTE , U_COPY , U_CUT  , KC_UNDO,
+    KC_LALT, KC_LGUI, KC_LCTL, KC_LSFT, XXX    ,                     KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, U_CAPS ,
+    XXX    , KC_RALT, TO_NUM , TO_NAV , XXX    ,                     KC_HOME, KC_PGDN, KC_PGUP, KC_END , KC_INS ,
+    SNIPE  , SCRL_MO, KC_BTN1, XXX    , ___    , XXX    ,   KC_ENT , KC_BSPC,                            KC_DEL
+  ),
+  [ROWNUM] = LAYOUT_right_ball(
+    KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,                     KC_6   , KC_7   , KC_8   , KC_9   , KC_0   ,
+    KC_LALT, KC_LGUI, KC_LCTL, KC_LSFT, XXX    ,                     XXX    , KC_4   , KC_5   , KC_6   , KC_P6  ,
+    XXX    , KC_RALT, TO_SYM , TO_ROWN, XXX    ,                     XXX    , KC_1   , KC_2   , KC_3   , XXX    ,
+    TO_BASE, SCRL_MO, ___    , XXX    , XXX    , ___    ,   KC_MINS, KC_0   ,                            KC_DOT
+  ),
+  [MEDIA] = LAYOUT_right_ball(
+    QK_BOOT, TO_GAME, TO_EXTRA,TO_BASE, XXX    ,                     RGB_TOG, RGB_MOD, RGB_HUI, RGB_SAI, RGB_VAI,
+    KC_LALT, KC_LGUI, KC_LCTL, KC_LSFT, XXX    ,                     XXX    , KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT,
+    XXX    , KC_RALT, TO_FUN , TO_MEDIA,XXX    ,                     SSNP_FRE,SSNP_VRT,SSNP_HOR,KBC_SAVE,KBC_RST,
+    SNIPE  , SCRL_MO, KC_BTN1, ___    , XXX    , XXX    ,   KC_MSTP, KC_MPLY,                            KC_MUTE
+  ),
+  [NUM] = LAYOUT_right_ball(
+    KC_LBRC, KC_7   , KC_8   , KC_9   , KC_RBRC,                     XXX    , TO_BASE, TO_EXTRA,TO_GAME, QK_BOOT,
+    KC_PLUS, KC_4   , KC_5   , KC_6   , KC_EQL ,                     XXX    , KC_RSFT, KC_RCTL, KC_RGUI, KC_LALT,
+    KC_GRV , KC_1   , KC_2   , KC_3   , KC_BSLS,                     XXX    , TO_NUM , TO_NAV , KC_RALT, XXX    ,
+    SNIPE  , SCRL_MO, KC_BTN1, KC_DOT , KC_0   , KC_MINS,   XXX    , ___    ,                            XXX
+  ),
+  [SYM] = LAYOUT_right_ball(
+    KC_LCBR, KC_AMPR, KC_ASTR, KC_LPRN, KC_RCBR,                     XXX    , TO_BASE, TO_EXTRA,TO_GAME, QK_BOOT,
+    KC_LT  , KC_DLR , KC_PERC, KC_CIRC, KC_GT  ,                     XXX    , KC_RSFT, KC_RCTL, KC_RGUI, KC_LALT,
+    KC_TILD, KC_EXLM, KC_AT  , KC_HASH, KC_PIPE,                     XXX    , TO_SYM , TO_ROWN, KC_RALT, XXX    ,
+    SNIPE  , SCRL_MO, KC_BTN1, KC_LPRN, KC_RPRN, KC_UNDS,   ___    , XXX    ,                            XXX
+  ),
+  // Held with both right thumbs
+  [FUN] = LAYOUT_right_ball(
+    KC_F12 , KC_F7  , KC_F8  , KC_F9  , KC_PSCR,                     XXX    , TO_BASE, TO_EXTRA,TO_GAME, QK_BOOT,
+    KC_F11 , KC_F4  , KC_F5  , KC_F6  , KC_SCRL,                     XXX    , KC_RSFT, KC_RCTL, KC_RGUI, KC_LALT,
+    KC_F10 , KC_F1  , KC_F2  , KC_F3  , KC_PAUS,                     XXX    , TO_FUN , TO_MEDIA,KC_RALT, XXX    ,
+    SNIPE  , SCRL_MO, KC_BTN1, KC_APP , KC_SPC , KC_TAB ,   ___    , ___    ,                            XXX
+  ),
+};
+// clang-format on
+
+//////////////////////////////////////////////////////////////////////////////
+// Combos (Base and Extra only)
+
+enum combos { CB_COPY, CB_PASTE, CB_CUT, CB_FUN, CB_FUN_X, CB_LDR, CB_LDR_X, CB_LDRS, CB_LDRS_X };
+
+const uint16_t PROGMEM cb_copy[]   = {GR_X, KC_C, COMBO_END};
+const uint16_t PROGMEM cb_paste[]  = {KC_C, KC_V, COMBO_END};
+const uint16_t PROGMEM cb_cut[]    = {GR_X, KC_V, COMBO_END};
+const uint16_t PROGMEM cb_fun[]    = {SYM_ENT, NUM_BSP, COMBO_END};
+const uint16_t PROGMEM cb_fun_x[]  = {SYM_ENT, NUM_E, COMBO_END};
+const uint16_t PROGMEM cb_ldr[]    = {HM_K, HM_L, COMBO_END};
+const uint16_t PROGMEM cb_ldr_x[]  = {HM_I, HM_O, COMBO_END};
+const uint16_t PROGMEM cb_ldrs[]   = {HM_J, HM_K, HM_L, COMBO_END};
+const uint16_t PROGMEM cb_ldrs_x[] = {HM_N, HM_I, HM_O, COMBO_END};
+
+combo_t key_combos[] = {
+    [CB_COPY]   = COMBO(cb_copy, U_COPY),
+    [CB_PASTE]  = COMBO(cb_paste, U_PSTE),
+    [CB_CUT]    = COMBO(cb_cut, U_CUT),
+    // The Corne's third right thumb key: tap Delete, hold Fun
+    [CB_FUN]    = COMBO(cb_fun, LT(FUN, KC_DEL)),
+    [CB_FUN_X]  = COMBO(cb_fun_x, LT(FUN, KC_BSPC)),
+    [CB_LDR]    = COMBO(cb_ldr, LDR),
+    [CB_LDR_X]  = COMBO(cb_ldr_x, LDR),
+    [CB_LDRS]   = COMBO(cb_ldrs, LDR_SFT),
+    [CB_LDRS_X] = COMBO(cb_ldrs_x, LDR_SFT),
+};
+
+uint16_t get_combo_term(uint16_t index, combo_t *combo) {
+    return index >= CB_LDR ? 25 : COMBO_TERM; // short: these sit on home row mods
+}
+
+bool combo_should_trigger(uint16_t index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
+    return get_highest_layer(layer_state | default_layer_state) <= EXTRA;
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// Home row mods
+
+static bool is_hrm(uint16_t keycode) {
+    switch (keycode) {
+        case HM_A: case HM_S: case HM_D: case HM_F: case HM_R:
+        case HM_J: case HM_K: case HM_L: case HM_SCLN:
+        case HM_N: case HM_I: case HM_O: case HM_P:
+            return true;
+    }
+    return false;
+}
+
+uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+    return is_hrm(keycode) ? 280 : TAPPING_TERM;
+}
+
+bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
+    return is_hrm(keycode);
+}
+
+// Past the tapping term, a home row mod is a mod even for same-hand keys, as on
+// the Corne and Charybdis. 0 leaves all other tap-hold keys to QMK.
+uint16_t achordion_timeout(uint16_t tap_hold_keycode) {
+    return is_hrm(tap_hold_keycode) ? 280 : 0;
+}
+
+bool achordion_chord(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record, uint16_t other_keycode, keyrecord_t *other_record) {
+    // Thumb and corner keys (last row of each half) work with either hand
+    if (other_record->event.key.row % (MATRIX_ROWS / 2) == MATRIX_ROWS / 2 - 1) return true;
+    return achordion_opposite_hands(tap_hold_record, other_record);
+}
+
+bool achordion_eager_mod(uint8_t mod) {
+    return false;
+}
+
+uint16_t achordion_streak_chord_timeout(uint16_t tap_hold_keycode, uint16_t next_keycode) {
+    return 150; // require-prior-idle-ms on the Corne
+}
+
+void housekeeping_task_user(void) {
+    housekeeping_task_achordion();
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// French characters: K+L (J+K+L for uppercase), then a letter
+
+static enum { LDR_OFF, LDR_LOWER, LDR_UPPER } leader = LDR_OFF;
+
+static uint16_t french_char(uint8_t kc) {
+    switch (kc) {
+        case KC_Q: return 0x00E6; // æ
+        case KC_W: return 0x00E9; // é
+        case KC_E: return 0x00E8; // è
+        case KC_U: return 0x00F9; // ù
+        case KC_I: return 0x00EF; // ï
+        case KC_O: return 0x0153; // œ
+        case KC_A: return 0x00E0; // à
+        case KC_D: return 0x00EA; // ê
+        case KC_J: return 0x00FB; // û
+        case KC_K: return 0x00EE; // î
+        case KC_L: return 0x00F4; // ô
+        case KC_Z: return 0x00E2; // â
+        case KC_C: return 0x00E7; // ç
+    }
+    return 0;
+}
+
+static void leader_key(uint16_t keycode, keyrecord_t *record) {
+    if (IS_QK_MOD_TAP(keycode)) {
+        // Holding a Shift home row mod asks for uppercase
+        if (record->tap.count == 0 && (QK_MOD_TAP_GET_MODS(keycode) & MOD_LSFT)) {
+            leader = LDR_UPPER;
+            return;
+        }
+        keycode = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+    } else if (IS_QK_LAYER_TAP(keycode)) {
+        keycode = QK_LAYER_TAP_GET_TAP_KEYCODE(keycode);
+    }
+    bool upper = leader == LDR_UPPER || (get_mods() & MOD_MASK_SHIFT);
+    leader     = LDR_OFF;
+
+    uint16_t c = keycode <= 0xFF ? french_char(keycode) : 0;
+    if (c) {
+        if (upper) c -= c == 0x0153 ? 1 : 0x20;
+        register_unicode(c);
+    }
+}
+
+//////////////////////////////////////////////////////////////////////////////
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    static uint16_t last_to_key  = KC_NO;
+    static uint16_t last_to_time = 0;
+    static uint8_t  saved_cpi    = 0;
+
+    if (leader != LDR_OFF && record->event.pressed && keycode != LDR && keycode != LDR_SFT) {
+        leader_key(keycode, record);
+        return false;
+    }
+
+    if (!process_record_achordion(keycode, record)) return false;
+
+    if (record->event.pressed && !(keycode >= TO_BASE && keycode <= TO_FUN)) last_to_key = KC_NO;
+
+    switch (keycode) {
+        case TO_BASE ... TO_FUN:
+            if (record->event.pressed) {
+                if (last_to_key == keycode && timer_elapsed(last_to_time) < TAPPING_TERM) {
+                    default_layer_set((layer_state_t)1 << (keycode - TO_BASE));
+                    last_to_key = KC_NO;
+                } else {
+                    last_to_key  = keycode;
+                    last_to_time = timer_read();
+                }
+            }
+            return false;
+
+        case SNIPE:
+            if (record->event.pressed) {
+                saved_cpi = keyball_get_cpi();
+                keyball_set_cpi(SNIPE_CPI);
+            } else {
+                keyball_set_cpi(saved_cpi);
+            }
+            return false;
+
+        case U_CAPS:
+            if (record->event.pressed) {
+                if (get_mods() & MOD_MASK_SHIFT) {
+                    tap_code(KC_CAPS);
+                } else {
+                    caps_word_toggle();
+                }
+            }
+            return false;
+
+        case LDR:
+        case LDR_SFT:
+            if (record->event.pressed) leader = keycode == LDR ? LDR_LOWER : LDR_UPPER;
+            return false;
+    }
+    return true;
+}
+
+// First boot: scroll freely in both directions, like the Charybdis
+void eeconfig_init_user(void) {
+    keyball_config_t c = {.raw = 0};
+    c.ssnap            = KEYBALL_SCROLLSNAP_MODE_FREE;
+    eeconfig_update_kb(c.raw);
+}
+
+#ifdef OLED_ENABLE
+void oledkit_render_info_user(void) {
+    keyball_oled_render_keyinfo();
+    keyball_oled_render_ballinfo();
+    keyball_oled_render_layerinfo();
+}
+#endif
