@@ -21,6 +21,9 @@
 
 #define KEYBALL_CPI_DEFAULT 1000
 
+// Restart the secondary half if the primary never contacts it after power-up
+#define SPLIT_WATCHDOG_ENABLE
+
 #ifdef RGBLIGHT_ENABLE
 #    define RGBLIGHT_EFFECT_BREATHING
 #    define RGBLIGHT_EFFECT_RAINBOW_MOOD
