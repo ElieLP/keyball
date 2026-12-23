@@ -434,6 +434,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
+// Natural scrolling: the page follows the ball
+report_mouse_t pointing_device_task_user(report_mouse_t report) {
+    report.h = -report.h;
+    report.v = -report.v;
+    return report;
+}
+
 // First boot: scroll freely in both directions, like the Charybdis
 void eeconfig_init_user(void) {
     keyball_config_t c = {.raw = 0};
