@@ -33,6 +33,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #    endif
 #endif
 
+// The PMW3389 is mostly register compatible with the PMW3360, but sets its
+// resolution in 50 CPI steps through a pair of registers.
+#define PMW3389_Resolution_L 0x0E
+#define PMW3389_Resolution_H 0x0F
+
+static bool is_pmw3389 = false;
+
 static bool motion_bursting = false;
 
 bool pmw3360_spi_start(void) {
@@ -65,12 +72,24 @@ void pmw3360_reg_write(uint8_t addr, uint8_t data) {
 }
 
 uint8_t pmw3360_cpi_get(void) {
+    if (is_pmw3389) {
+        uint16_t v = pmw3360_reg_read(PMW3389_Resolution_H) << 8;
+        v |= pmw3360_reg_read(PMW3389_Resolution_L);
+        return (v + 1) / 2 - 1;
+    }
     return pmw3360_reg_read(pmw3360_Config1);
 }
 
 void pmw3360_cpi_set(uint8_t cpi) {
     if (cpi > pmw3360_MAXCPI) {
         cpi = pmw3360_MAXCPI;
+    }
+    if (is_pmw3389) {
+        // cpi is (CPI / 100 - 1), the register wants (CPI / 50 - 1)
+        uint16_t v = ((uint16_t)cpi + 1) * 2 - 1;
+        pmw3360_reg_write(PMW3389_Resolution_H, v >> 8);
+        pmw3360_reg_write(PMW3389_Resolution_L, v & 0xff);
+        return;
     }
     pmw3360_reg_write(pmw3360_Config1, cpi);
 }
@@ -153,6 +172,12 @@ bool pmw3360_init(void) {
     // check product ID and revision ID
     uint8_t pid = pmw3360_reg_read(pmw3360_Product_ID);
     uint8_t rev = pmw3360_reg_read(pmw3360_Revision_ID);
+    if (pid == 0x47 && pmw3360_reg_read(pmw3360_Inverse_Product_ID) == 0xB8) {
+        is_pmw3389 = true;
+        pmw3360_reg_write(pmw3360_Angle_Tune, 0x00);
+        pmw3360_reg_write(pmw3360_Lift_Config, 0x02);
+        return true;
+    }
     return pid == 0x42 && rev == 0x01;
 }
 
