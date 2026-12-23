@@ -17,7 +17,7 @@
 bool process_record_achordion(uint16_t keycode, keyrecord_t *record);
 void housekeeping_task_achordion(void);
 
-#define SNIPE_CPI 2 // x100 CPI while sniping
+#define SNIPE_CPI 4 // x100 CPI while sniping
 
 // Same numbering as the Corne
 enum layers { BASE, EXTRA, GAMING, BUTTON, NAV, ROWNUM, MEDIA, NUM, SYM, FUN };
