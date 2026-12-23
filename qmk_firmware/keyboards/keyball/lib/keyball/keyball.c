@@ -266,7 +266,15 @@ static inline bool should_report(void) {
     return true;
 }
 
+// CPI received from the primary half, waiting to be applied by the main loop.
+static volatile bool    cpi_pending       = false;
+static volatile uint8_t cpi_pending_value = 0;
+
 report_mouse_t pointing_device_driver_get_report(report_mouse_t rep) {
+    if (cpi_pending) {
+        cpi_pending = false;
+        keyball_set_cpi(cpi_pending_value);
+    }
     // fetch from optical sensor.
     if (keyball.this_have_ball) {
         pmw3360_motion_t d = {0};
@@ -382,7 +390,10 @@ static void rpc_get_motion_invoke(void) {
 }
 
 static void rpc_set_cpi_handler(uint8_t in_buflen, const void *in_data, uint8_t out_buflen, void *out_data) {
-    keyball_set_cpi(*(keyball_cpi_t *)in_data);
+    // On ARM this runs in the serial thread, which can preempt the main loop in
+    // the middle of a sensor transfer. Using SPI here would lock up this half.
+    cpi_pending_value = *(keyball_cpi_t *)in_data;
+    cpi_pending       = true;
 }
 
 static void rpc_set_cpi_invoke(void) {
