@@ -23,10 +23,16 @@
 
 #define KEYBALL_CPI_DEFAULT 1000
 
+// Smooth scrolling: 1/120ths of a wheel click, which need 16 bits
+#define POINTING_DEVICE_HIRES_SCROLL_ENABLE
+#define WHEEL_EXTENDED_REPORT
+
 // Restart the secondary half if the primary never contacts it after power-up
 #define SPLIT_WATCHDOG_ENABLE
 
 #ifdef RGBLIGHT_ENABLE
+#    undef RGBLED_NUM // its name before QMK 0.23
+#    define RGBLIGHT_LED_COUNT 48
 #    define RGBLIGHT_LAYERS            // layer colors
 #    define RGBLIGHT_MAX_LAYERS 32         // 10 layers + 22 speed colors
 #    define RGBLIGHT_LAYERS_RETAIN_VAL // at the current brightness

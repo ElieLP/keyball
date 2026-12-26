@@ -1,4 +1,4 @@
-# Toolchain for building Keyball firmware against QMK 0.22.14
+# Toolchain for building Keyball firmware
 { pkgs ? import <nixpkgs> { } }:
 pkgs.mkShellNoCC {
   packages = [

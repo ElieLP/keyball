@@ -1,5 +1,5 @@
 # RP2040 controller with the SparkFun Pro Micro footprint
-CONVERT_TO = promicro_rp2040
+CONVERT_TO = sparkfun_pm2040
 
 EXTRAKEY_ENABLE  = yes  # media keys
 COMBO_ENABLE     = yes

@@ -75,6 +75,25 @@ static int16_t add16(int16_t a, int16_t b) {
     return r;
 }
 
+// clip2int8 clips an integer fit into int8_t.
+static inline int8_t clip2int8(int16_t v) {
+    return (v) < -127 ? -127 : (v) > 127 ? 127 : (int8_t)v;
+}
+
+#ifdef POINTING_DEVICE_HIRES_SCROLL_ENABLE
+// scroll_hires converts motion to fractions of a wheel click, and consumes it.
+// rem carries what is too small to report, so slow motion isn't lost.
+static int16_t scroll_hires(int16_t *motion, int16_t *rem, int16_t div) {
+    int32_t v = (int32_t)*motion * pointing_device_get_hires_scroll_resolution() + *rem;
+    int32_t r = v / div;
+    *rem      = v - r * div;
+    *motion   = 0;
+    return r < -32767 ? -32767 : r > 32767 ? 32767 : r;
+}
+#    ifdef WHEEL_EXTENDED_REPORT
+#        define CLIP_SCROLL(v) (v)
+#    endif
+#else
 // divmod16 divides *v by div, returns the quotient, and assigns the remainder
 // to *v.
 static int16_t divmod16(int16_t *v, int16_t div) {
@@ -82,11 +101,11 @@ static int16_t divmod16(int16_t *v, int16_t div) {
     *v -= r * div;
     return r;
 }
+#endif
 
-// clip2int8 clips an integer fit into int8_t.
-static inline int8_t clip2int8(int16_t v) {
-    return (v) < -127 ? -127 : (v) > 127 ? 127 : (int8_t)v;
-}
+#ifndef CLIP_SCROLL
+#    define CLIP_SCROLL(v) clip2int8(v)
+#endif
 
 #ifdef OLED_ENABLE
 static const char *format_4d(int8_t d) {
@@ -190,20 +209,26 @@ __attribute__((weak)) void keyball_on_apply_motion_to_mouse_move(keyball_motion_
 __attribute__((weak)) void keyball_on_apply_motion_to_mouse_scroll(keyball_motion_t *m, report_mouse_t *r, bool is_left) {
     // consume motion of trackball.
     int16_t div = 1 << (keyball_get_scroll_div() - 1);
+#ifdef POINTING_DEVICE_HIRES_SCROLL_ENABLE
+    static int16_t rem[2][2] = {0}; // x and y of each half's ball
+    int16_t x = scroll_hires(&m->x, &rem[is_left][0], div);
+    int16_t y = scroll_hires(&m->y, &rem[is_left][1], div);
+#else
     int16_t x = divmod16(&m->x, div);
     int16_t y = divmod16(&m->y, div);
+#endif
 
     // apply to mouse report.
 #if KEYBALL_MODEL == 61 || KEYBALL_MODEL == 39 || KEYBALL_MODEL == 147 || KEYBALL_MODEL == 44
-    r->h = clip2int8(y);
-    r->v = -clip2int8(x);
+    r->h = CLIP_SCROLL(y);
+    r->v = -CLIP_SCROLL(x);
     if (is_left) {
         r->h = -r->h;
         r->v = -r->v;
     }
 #elif KEYBALL_MODEL == 46
-    r->h = clip2int8(x);
-    r->v = clip2int8(y);
+    r->h = CLIP_SCROLL(x);
+    r->v = CLIP_SCROLL(y);
 #else
 #    error("unknown Keyball model")
 #endif
@@ -437,8 +462,8 @@ void keyball_oled_render_ballinfo(void) {
     oled_write_P(PSTR("Ball\xB1"), false);
     oled_write(format_4d(keyball.last_mouse.x), false);
     oled_write(format_4d(keyball.last_mouse.y), false);
-    oled_write(format_4d(keyball.last_mouse.h), false);
-    oled_write(format_4d(keyball.last_mouse.v), false);
+    oled_write(format_4d(clip2int8(keyball.last_mouse.h)), false);
+    oled_write(format_4d(clip2int8(keyball.last_mouse.v)), false);
 
     // 2nd line, empty label and CPI
     oled_write_P(PSTR("    \xB1\xBC\xBD"), false);

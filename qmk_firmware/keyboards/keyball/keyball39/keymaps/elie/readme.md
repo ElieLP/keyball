@@ -16,17 +16,20 @@ it shows the scroll speed on the same scale, until a CPI key or the end of the l
 With the bootloader key, the half on USB blinks red, then stays red. A double-tap on
 reset enters the bootloader without this, because the keymap never runs.
 
-## Build with Vial
+## Build
 
-Needs vial-kb/vial-qmk at `b1f7f46af8` in `../vial-qmk` (later commits move to a newer
-QMK than Keyball supports), with its `chibios`, `chibios-contrib`, `pico-sdk`, `printf`
-and `lufa` submodules and `keyboards/keyball` symlinked to this repo's
-`qmk_firmware/keyboards/keyball`. Apply `vial-qmk.patch` once: it lets the keymap set its
-own tapping terms and fixes QMK's Python on 3.14.
+    ./build.sh
 
-    cd ../vial-qmk
-    git apply ../keyball/qmk_firmware/keyboards/keyball/keyball39/keymaps/elie/vial-qmk.patch
-    nix-shell ../keyball/shell.nix --run "make SKIP_GIT=yes keyball/keyball39:elie"
+The first run downloads vial-kb/vial-qmk (about 700 MB) to `../vial-qmk`, next to this repo,
+at the commit written in the script. `vial-qmk.patch` lets the keymap set its own tapping
+terms, fixes QMK's Python on 3.14, and stops the right half from writing the left half's LEDs
+outside its LED memory, which froze it at startup. QMK 0.22.14, which the rest of this repo uses, is too
+old for this keymap.
+
+## Scrolling
+
+Smooth: the ball sends 1/120ths of a wheel click (`POINTING_DEVICE_HIRES_SCROLL_ENABLE`).
+Apps that don't support it still scroll one click at a time.
 
 ## Flash
 
@@ -43,10 +46,4 @@ Things to know:
 - Hold Q and P to unlock Vial.
 - There is no QMK Settings tab: timings stay in `keymap.c` and `config.h`.
 
-## Build without Vial
-
-Same steps with QMK 0.22.14 in `../qmk_firmware-0.22.14`. Only the `lib/python` part of
-the patch applies there.
-
-`achordion.c`/`.h` come from getreuer/qmk-modules (Apache-2.0): QMK 0.22.14 predates
-`CHORDAL_HOLD`.
+`achordion.c`/`.h` come from getreuer/qmk-modules (Apache-2.0).

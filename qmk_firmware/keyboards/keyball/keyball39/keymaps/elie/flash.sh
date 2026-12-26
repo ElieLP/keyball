@@ -7,7 +7,7 @@
 #   ./flash.sh [-1] FILE    a specific .uf2
 set -euo pipefail
 
-name=keyball_keyball39_elie_promicro_rp2040.uf2
+name=keyball_keyball39_elie.uf2
 repo=$(realpath "$(dirname "$(realpath "$0")")/../../../../../..")
 drive=/dev/disk/by-label/RPI-RP2
 usb=/sys/bus/usb/devices

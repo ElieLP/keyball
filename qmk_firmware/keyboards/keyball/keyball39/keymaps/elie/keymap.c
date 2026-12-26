@@ -307,7 +307,7 @@ static void leader_key(uint16_t keycode, keyrecord_t *record) {
 // shows the normal color or effect, set with the RGB keys or Vial.
 
 #ifdef RGBLIGHT_ENABLE
-#    define LAYER_HUE(hue) RGBLIGHT_LAYER_SEGMENTS({0, RGBLED_NUM, hue, 255, 100})
+#    define LAYER_HUE(hue) RGBLIGHT_LAYER_SEGMENTS({0, RGBLIGHT_LED_COUNT, hue, 255, 100})
 
 static const rgblight_segment_t PROGMEM no_color[] = {RGBLIGHT_END_SEGMENTS};
 static const rgblight_segment_t PROGMEM orange[]   = LAYER_HUE(23);
@@ -355,7 +355,7 @@ static void init_colors(void) {
         // blue (170) to green (85) at the default, then to red-orange (10)
         uint8_t hue = level <= SPEED_DEFAULT ? 170 - (level - 1) * 85 / (SPEED_DEFAULT - 1) : 85 - (level - SPEED_DEFAULT) * 75 / (SPEED_LEVELS - SPEED_DEFAULT);
 
-        speed_colors[i][0] = (rgblight_segment_t){0, RGBLED_NUM, hue, 255, 100};
+        speed_colors[i][0] = (rgblight_segment_t){0, RGBLIGHT_LED_COUNT, hue, 255, 100};
         speed_colors[i][1] = (rgblight_segment_t){RGBLIGHT_END_SEGMENT_INDEX, 0, 0, 0, 0};
         all_colors[ARRAY_SIZE(layer_colors) + i] = is_keyboard_left() ? no_color : speed_colors[i];
     }
@@ -398,7 +398,7 @@ layer_state_t default_layer_state_set_user(layer_state_t state) {
 
 // Going to the bootloader: blink red, then stay red. Nothing runs in there, but
 // the LEDs keep their last color.
-void shutdown_user(void) {
+bool shutdown_user(bool jump_to_bootloader) {
     rgblight_layers = NULL;
     rgblight_enable_noeeprom();
     rgblight_mode_noeeprom(RGBLIGHT_MODE_STATIC_LIGHT);
@@ -409,6 +409,7 @@ void shutdown_user(void) {
         wait_ms(100);
     }
     rgblight_setrgb(100, 0, 0);
+    return true;
 }
 #endif
 
