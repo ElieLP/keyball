@@ -1,48 +1,61 @@
-# Keyball Series
+# Keyball39 keymap (RP2040, ball on the right)
 
-![Keyball61](./keyball61/doc/rev1/images/kb61_001.jpg)
+![Layout](keyball39.svg)
 
-Keyball series is keyboard family which have 100% track ball.
+Personal Keyball39 layout (forked from [Yowkees/keyball](https://github.com/Yowkees/keyball)). Layers from `custom-miryoku` (Corne), trackball keys and combos from `charybdis-keymap`.
 
-Keyboards in the family are:
+Keymap source: [`qmk_firmware/keyboards/keyball/keyball39/keymaps/elie/`](qmk_firmware/keyboards/keyball/keyball39/keymaps/elie/) (static PNG: [`keyball39.png`](keyball39.png)).
 
-* Available
-    * Keyball39: split + 39 keys + a track ball
-    * Keyball44: split + 44 keys + a track ball
-    * Keyball61: split + 61 keys + a track ball
-    * Keyball+ : split + 38 or 39 keys + a track ball
-* Unavailable
-    * Keyball46 (first one!)
-    * One47
+## LEDs
 
-## Where to Buy
+Base: adjustable, rainbow at first. Extra: purple. Gaming: pink. Button: yellow. Nav: cyan.
+Rownum: lime. Media: magenta. Num: green. Sym: orange. Fun: teal.
 
-|Keyboard   |Shirogane Lab / 白銀ラボ                                   |Yushakobo / 遊舎工房                       |
-|-----------|-------------------------------------------|-----------------------------------------------------------|
-|Keyball39  |<https://shiroganelab.com/products/keyball39> |<https://shop.yushakobo.jp/products/5357>  |
-|Keyball44  |<https://shiroganelab.com/products/keyball44> |<https://shop.yushakobo.jp/products/8337>  |
-|Keyball61  |<https://shiroganelab.com/products/keyball61> |<https://shop.yushakobo.jp/products/5358>  |
-|Keyball+  |<https://shiroganelab.com/products/keyball-plus> |<https://shop.yushakobo.jp/products/18543>  |
+On Button, the right half shows the pointer speed instead: blue is slow, green is the
+default (1000 CPI), red-orange is fast (2200 CPI and up). After pressing a scroll speed key
+it shows the scroll speed on the same scale, until a CPI key or the end of the layer.
 
-## Build Guide
+With the bootloader key, the half on USB blinks red, then stays red. A double-tap on
+reset enters the bootloader without this, because the keymap never runs.
 
-*   Keyball39:
-    [English/英語](/keyball39/doc/rev1/buildguide_en.md),
-    [日本語/Japanese](./keyball39/doc/rev1/buildguide_jp.md)
-*   Keyball44:
-    [English/英語](./keyball44/doc/rev1/buildguide_en.md),
-    [日本語/Japanese](./keyball44/doc/rev1/buildguide_jp.md)
-*   Keyball61:
-    [English/英語](./keyball61/doc/rev1/buildguide_en.md),
-    [日本語/Japanese](./keyball61/doc/rev1/buildguide_jp.md)
-*   Keyball+:
-    [English/英語](./keyballplus/doc/rev1/buildguide_en.md),
-    [日本語/Japanese](./keyballplus/doc/rev1/buildguide_jp.md)
-    
-## Firmware
+## Build
 
-See [document for firmware source code](./qmk_firmware/keyboards/keyball/readme.md).
+```sh
+./qmk_firmware/keyboards/keyball/keyball39/keymaps/elie/build.sh
+```
 
-### Pre-compiled Firmwares
+The first run downloads `vial-kb/vial-qmk` (about 700 MB) to `../vial-qmk`, next to this repo,
+at the commit written in the script. `vial-qmk.patch` lets the keymap set its own tapping
+terms, fixes QMK's Python on 3.14, and stops the right half from writing the left half's LEDs
+outside its LED memory, which froze it at startup. QMK 0.22.14, which the rest of this repo uses, is too
+old for this keymap.
 
-(TO BE DOCUMENTED)
+## Scrolling
+
+Smooth: the ball sends 1/120ths of a wheel click (`POINTING_DEVICE_HIRES_SCROLL_ENABLE`).
+Apps that don't support it still scroll one click at a time.
+
+## Flash
+
+On Linux, run the flash script and follow the steps: it copies the newest build
+to each half as soon as it enters its bootloader (hold Space and press Q). Pass `-1`
+to only flash the half with the USB cable. By hand, copy the same `.uf2` to the `RPI-RP2`
+drive of each half.
+
+```sh
+./qmk_firmware/keyboards/keyball/keyball39/keymaps/elie/flash.sh
+```
+
+Things to know:
+
+- Each half stores its own Vial settings. Only the half with the USB cable is used, so
+  keep plugging in the same one.
+- Flashing a new build resets the keys, combos and Base color to the ones in `keymap.c`.
+- Hold Q and P to unlock Vial.
+- There is no QMK Settings tab: timings stay in `keymap.c` and `config.h`.
+
+## Upstream Keyball
+
+This repository is forked from [Yowkees/keyball](https://github.com/Yowkees/keyball) and keeps the upstream hardware docs and design files (for example, the Keyball39 build guide in [English](keyball39/doc/rev1/buildguide_en.md) / [日本語](keyball39/doc/rev1/buildguide_jp.md)).
+
+`achordion.c`/`.h` come from `getreuer/qmk-modules` (Apache-2.0).

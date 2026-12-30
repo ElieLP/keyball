@@ -2,7 +2,7 @@
 
 Layers from `custom-miryoku` (Corne), trackball keys and combos from `charybdis-keymap`.
 
-![Layout](draw/keyball39.svg)
+![Layout](../../../../../../keyball39.svg)
 
 ## LEDs
 
